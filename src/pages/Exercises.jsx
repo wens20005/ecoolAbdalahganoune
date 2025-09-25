@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react'
-import { Plus, Play, Star, Trophy, Volume2, Upload, FileText, Edit } from 'lucide-react'
+import { useState } from 'react'
+import { Plus, Play, Star, Trophy, Upload, FileText, Edit } from 'lucide-react'
 import FileUpload from '../components/FileUpload'
 import Notification from '../components/Notification'
 
@@ -7,10 +7,10 @@ const Exercises = () => {
   const [exercises, setExercises] = useState([
     {
       id: 1,
-      title: "Basic Math Quiz",
+      title: "Quiz de Mathématiques de Base",
       questions: [
-        { id: 1, question: "What is 2 + 2?", answer: "4", type: "text" },
-        { id: 2, question: "What is 5 × 3?", answer: "15", type: "text" }
+        { id: 1, question: "Combien font 2 + 2 ?", answer: "4", type: "text" },
+        { id: 2, question: "Combien font 5 × 3 ?", answer: "15", type: "text" }
       ],
       maxScore: 20
     }
@@ -23,8 +23,6 @@ const Exercises = () => {
   const [showResults, setShowResults] = useState(false)
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [notification, setNotification] = useState({ show: false, type: '', title: '', message: '' })
-  
-  const audioRef = useRef(null)
 
   const playSound = (type) => {
     // In a real app, you would have actual sound files
@@ -174,15 +172,15 @@ const Exercises = () => {
     <div className="max-w-4xl mx-auto">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Exercises</h1>
-          <p className="text-gray-600 mt-2">Practice with auto-corrected exercises</p>
+          <h1 className="text-3xl font-bold text-gray-900">Exercices</h1>
+          <p className="text-gray-600 mt-2">Pratiquez avec des exercices auto-corrigés</p>
         </div>
         <button
           onClick={() => setShowCreateExercise(true)}
           className="btn-primary flex items-center space-x-2"
         >
           <Plus className="h-5 w-5" />
-          <span>Create Exercise</span>
+          <span>Créer un Exercice</span>
         </button>
       </div>
 

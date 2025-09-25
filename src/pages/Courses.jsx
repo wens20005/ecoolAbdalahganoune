@@ -1,17 +1,16 @@
 import { useState } from 'react'
 import { Plus, Upload, Play, Lock, CheckCircle, FileText, AlertCircle } from 'lucide-react'
 import FileUpload from '../components/FileUpload'
-import { fileUploadManager } from '../utils/fileUpload'
 
 const Courses = () => {
   const [courses, setCourses] = useState([
     {
       id: 1,
-      title: "Introduction to Mathematics",
+      title: "Introduction aux Mathématiques",
       lessons: [
-        { id: 1, title: "Basic Arithmetic", completed: true, locked: false },
-        { id: 2, title: "Algebra Fundamentals", completed: false, locked: false },
-        { id: 3, title: "Geometry Basics", completed: false, locked: true },
+        { id: 1, title: "Arithmétique de base", completed: true, locked: false },
+        { id: 2, title: "Fondamentaux d'algèbre", completed: false, locked: false },
+        { id: 3, title: "Bases de géométrie", completed: false, locked: true },
       ]
     }
   ])
@@ -115,15 +114,15 @@ const Courses = () => {
     <div className="max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Courses</h1>
-          <p className="text-gray-600 mt-2">Organize and manage your lessons in sequence</p>
+          <h1 className="text-3xl font-bold text-gray-900">Cours</h1>
+          <p className="text-gray-600 mt-2">Organisez et gérez vos leçons en séquence</p>
         </div>
         <button
           onClick={() => setShowAddCourse(true)}
           className="btn-primary flex items-center space-x-2"
         >
           <Plus className="h-5 w-5" />
-          <span>Add Course</span>
+          <span>Ajouter un Cours</span>
         </button>
       </div>
 
@@ -131,16 +130,16 @@ const Courses = () => {
       {showAddCourse && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold mb-4">Add New Course</h3>
+            <h3 className="text-lg font-semibold mb-4">Ajouter un Nouveau Cours</h3>
             <input
               type="text"
-              placeholder="Course title"
+              placeholder="Titre du cours"
               value={newCourse.title}
               onChange={(e) => setNewCourse({...newCourse, title: e.target.value})}
               className="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
             <textarea
-              placeholder="Course description (optional)"
+              placeholder="Description du cours (optionnel)"
               value={newCourse.description}
               onChange={(e) => setNewCourse({...newCourse, description: e.target.value})}
               className="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -148,13 +147,13 @@ const Courses = () => {
             />
             <div className="flex space-x-3">
               <button onClick={addCourse} className="btn-primary flex-1">
-                Create Course
+                Créer le Cours
               </button>
               <button 
                 onClick={() => setShowAddCourse(false)}
                 className="btn-secondary flex-1"
               >
-                Cancel
+                Annuler
               </button>
             </div>
           </div>

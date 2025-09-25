@@ -1,5 +1,4 @@
 // Advanced security scanner for file uploads
-import { fileUploadManager } from '../utils/fileUpload'
 
 class SecurityScanner {
   constructor() {
@@ -119,8 +118,8 @@ class SecurityScanner {
     }
 
     // Check for null bytes or suspicious characters
-    if (file.name.includes('\0') || file.name.includes('\x00')) {
-      results.errors.push('File contains null bytes (potential security risk)')
+    if (file.name.includes('\u0000') || /[\u0000-\u001f]/.test(file.name)) {
+      results.errors.push('File contains null bytes or control characters (potential security risk)')
       results.riskScore += 90
     }
 

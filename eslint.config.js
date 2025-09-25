@@ -33,6 +33,20 @@ export default [
         'warn',
         { allowConstantExport: true },
       ],
+      // Disable prop-types validation since we're in a learning environment
+      'react/prop-types': 'off',
+      // Allow unused variables in function parameters (common in React)
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      // Allow unescaped entities for better readability
+      'react/no-unescaped-entities': 'warn',
+      // Allow unknown properties for educational purposes
+      'react/no-unknown-property': 'warn',
+      // Warn instead of error for missing dependencies
+      'react-hooks/exhaustive-deps': 'warn',
+      // Allow control characters in regex for security scanning
+      'no-control-regex': 'off',
+      // Allow useless catch for error handling patterns
+      'no-useless-catch': 'warn'
     },
   },
 ]

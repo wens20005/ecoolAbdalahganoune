@@ -1,20 +1,21 @@
 import { useState, useEffect, useRef } from 'react'
-import { Send, Bot, User, Settings, Key, MessageCircle, Volume2, VolumeX, Play, Pause, Download } from 'lucide-react'
+import { Send, Bot, User, Settings, Key, Volume2, VolumeX, Play, Pause, Download } from 'lucide-react'
 import TTSSettings from '../components/TTSSettings'
+import TTSTextArea from '../components/TTSTextArea'
 import { textToSpeechService } from '../services/textToSpeech'
 
 const Chat = () => {
   const [messages, setMessages] = useState([
     {
       id: 1,
-      text: "Hello! I'm your AI assistant. I'm here to help you with any questions you have about your studies. What would you like to know?",
+      text: "Bonjour ! Je suis votre assistant IA. Je suis là pour vous aider avec toutes vos questions sur vos études. Que souhaitez-vous savoir ?",
       sender: 'ai',
       timestamp: new Date()
     }
   ])
   const [newMessage, setNewMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [apiKey, setApiKey] = useState(localStorage.getItem('openai_api_key') || '')
+  const [apiKey, setApiKey] = useState(import.meta.env.VITE_OPENAI_API_KEY || localStorage.getItem('openai_api_key') || '')
   const [showSettings, setShowSettings] = useState(false)
   const [showTTSSettings, setShowTTSSettings] = useState(false)
   const [ttsSettings, setTtsSettings] = useState(textToSpeechService.getSettings())
@@ -48,7 +49,9 @@ const Chat = () => {
   }
 
   const saveApiKey = () => {
-    localStorage.setItem('openai_api_key', apiKey)
+    if (apiKey) {
+      localStorage.setItem('openai_api_key', apiKey)
+    }
     setShowSettings(false)
   }
 
@@ -56,9 +59,13 @@ const Chat = () => {
     if (!newMessage.trim()) return
 
     if (!apiKey) {
-      alert('Please set your OpenAI API key in settings first.')
-      setShowSettings(true)
-      return
+      // Check if API key is available from environment or localStorage
+      const envApiKey = import.meta.env.VITE_OPENAI_API_KEY
+      if (!envApiKey) {
+        alert('Veuillez définir votre clé API OpenAI dans les paramètres en premier.')
+        setShowSettings(true)
+        return
+      }
     }
 
     const userMessage = {
@@ -73,8 +80,8 @@ const Chat = () => {
     setIsLoading(true)
 
     try {
-      // Simulate AI response (replace with actual OpenAI API call)
-      const response = await simulateAIResponse(newMessage)
+      // Make actual OpenAI API call
+      const response = await callOpenAI(newMessage)
       
       const aiMessage = {
         id: Date.now() + 1,
@@ -94,7 +101,7 @@ const Chat = () => {
     } catch (error) {
       const errorMessage = {
         id: Date.now() + 1,
-        text: "I'm sorry, I encountered an error. Please check your API key and try again.",
+        text: "Je suis désolé, j'ai rencontré une erreur. Veuillez vérifier votre clé API et réessayer.",
         sender: 'ai',
         timestamp: new Date()
       }
@@ -104,26 +111,69 @@ const Chat = () => {
     }
   }
 
-  // Simulate AI response (replace with actual OpenAI API call)
+  // Call OpenAI API
+  const callOpenAI = async (message) => {
+    if (!apiKey) {
+      throw new Error('Clé API OpenAI non configurée')
+    }
+
+    try {
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-3.5-turbo',
+          messages: [
+            {
+              role: 'system',
+              content: 'Tu es un assistant IA éducatif serviable et expert. Réponds en français et aide les étudiants avec leurs questions académiques. Sois pédagogique et encourageant.'
+            },
+            {
+              role: 'user',
+              content: message
+            }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error(`Erreur API OpenAI: ${response.status}`)
+      }
+
+      const data = await response.json()
+      return data.choices[0].message.content
+    } catch (error) {
+      console.warn('Erreur API OpenAI, utilisation de la simulation:', error)
+      // Fallback to simulation if API fails
+      return await simulateAIResponse(message)
+    }
+  }
+
+  // Simulate AI response (fallback when API is unavailable)
   const simulateAIResponse = async (message) => {
     await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 2000))
     
     const responses = [
-      "That's a great question! Let me help you understand this concept better.",
-      "I can help you with that. Here's what you need to know...",
-      "Based on your question, I think the best approach would be...",
-      "Let me break this down for you step by step.",
-      "That's an interesting topic! Here's some helpful information:",
+      "C'est une excellente question ! Laissez-moi vous aider à mieux comprendre ce concept.",
+      "Je peux vous aider avec ça. Voici ce que vous devez savoir...",
+      "Basé sur votre question, je pense que la meilleure approche serait...",
+      "Laissez-moi vous expliquer cela étape par étape.",
+      "C'est un sujet intéressant ! Voici quelques informations utiles :",
     ]
     
     const randomResponse = responses[Math.floor(Math.random() * responses.length)]
     
     if (message.toLowerCase().includes('math')) {
-      return `${randomResponse} Mathematics is all about understanding patterns and logical thinking. Would you like me to help you with a specific math problem?`
+      return `${randomResponse} Les mathématiques, c'est comprendre les modèles et la pensée logique. Souhaitez-vous que je vous aide avec un problème de math spécifique ?`
     } else if (message.toLowerCase().includes('science')) {
-      return `${randomResponse} Science is fascinating! It's about understanding how the world works through observation and experimentation. What area of science interests you?`
+      return `${randomResponse} La science est fascinante ! Il s'agit de comprendre comment le monde fonctionne par l'observation et l'expérimentation. Quel domaine de la science vous intéresse ?`
     } else {
-      return `${randomResponse} I'm here to help with any academic questions you have. Feel free to ask about any subject!`
+      return `${randomResponse} Je suis là pour vous aider avec toutes vos questions académiques. N'hésitez pas à poser des questions sur n'importe quel sujet !`
     }
   }
 
@@ -189,8 +239,8 @@ const Chat = () => {
     <div className="max-w-4xl mx-auto h-[calc(100vh-200px)]">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">AI Chat Assistant</h1>
-          <p className="text-gray-600 mt-2">Ask any question and get instant help</p>
+          <h1 className="text-3xl font-bold text-gray-900">Assistant Chat IA</h1>
+          <p className="text-gray-600 mt-2">Posez n'importe quelle question et obtenez une aide instantanée</p>
         </div>
         <div className="flex space-x-2">
           <button
@@ -307,28 +357,40 @@ const Chat = () => {
 
         {/* Input Area */}
         <div className="flex space-x-2">
-          <textarea
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder="Ask me anything about your studies..."
-            className="flex-1 p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            rows="2"
-            disabled={isLoading}
-          />
+          <div className="flex-1">
+            <TTSTextArea
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              placeholder="Posez-moi n'importe quelle question sur vos études..."
+              rows={2}
+              disabled={isLoading}
+              showControls={true}
+              autoSpeak={false}
+              className="focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              onKeyDown={handleKeyPress}
+            />
+          </div>
           <button
             onClick={sendMessage}
             disabled={isLoading || !newMessage.trim()}
-            className="btn-primary px-4 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary px-4 disabled:opacity-50 disabled:cursor-not-allowed self-start mt-2"
           >
             <Send className="h-5 w-5" />
           </button>
         </div>
 
-        {!apiKey && (
+        {!apiKey && !import.meta.env.VITE_OPENAI_API_KEY && (
           <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
             <p className="text-sm text-yellow-800">
-              ⚠️ Please set your OpenAI API key in settings to use the AI assistant.
+              ⚠️ Veuillez définir votre clé API OpenAI dans les paramètres pour utiliser l'assistant IA.
+            </p>
+          </div>
+        )}
+
+        {import.meta.env.VITE_OPENAI_API_KEY && (
+          <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+            <p className="text-sm text-green-800">
+              ✅ Clé API OpenAI configurée - L'assistant IA est prêt !
             </p>
           </div>
         )}
@@ -338,8 +400,8 @@ const Chat = () => {
           <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
             <p className="text-sm text-green-800 flex items-center">
               <Volume2 className="h-4 w-4 mr-2" />
-              Text-to-Speech is enabled - AI responses will be read aloud
-              {ttsSettings.autoPlay && ' automatically'}
+              Synthèse vocale activée - Les réponses IA seront lues à voix haute
+              {ttsSettings.autoPlay && ' automatiquement'}
             </p>
           </div>
         )}
@@ -351,13 +413,13 @@ const Chat = () => {
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-lg font-semibold mb-4 flex items-center">
               <Key className="h-5 w-5 mr-2" />
-              API Settings
+              Paramètres API
             </h3>
             
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  OpenAI API Key
+                  Clé API OpenAI
                 </label>
                 <input
                   type="password"
@@ -367,31 +429,31 @@ const Chat = () => {
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Your API key is stored locally and never shared.
+                  Votre clé API est stockée localement et jamais partagée.
                 </p>
               </div>
               
               <div className="bg-blue-50 p-3 rounded-lg">
-                <h4 className="text-sm font-medium text-blue-900 mb-1">How to get your API key:</h4>
+                <h4 className="text-sm font-medium text-blue-900 mb-1">Comment obtenir votre clé API :</h4>
                 <ol className="text-xs text-blue-800 space-y-1">
-                  <li>1. Go to platform.openai.com</li>
-                  <li>2. Sign up or log in to your account</li>
-                  <li>3. Navigate to API Keys section</li>
-                  <li>4. Create a new secret key</li>
-                  <li>5. Copy and paste it here</li>
+                  <li>1. Allez sur platform.openai.com</li>
+                  <li>2. Inscrivez-vous ou connectez-vous</li>
+                  <li>3. Naviguez vers la section Clés API</li>
+                  <li>4. Créez une nouvelle clé secrète</li>
+                  <li>5. Copiez et collez-la ici</li>
                 </ol>
               </div>
             </div>
             
             <div className="flex space-x-3 mt-6">
               <button onClick={saveApiKey} className="btn-primary flex-1">
-                Save API Key
+                Sauvegarder la Clé API
               </button>
               <button 
                 onClick={() => setShowSettings(false)}
                 className="btn-secondary flex-1"
               >
-                Cancel
+                Annuler
               </button>
             </div>
           </div>

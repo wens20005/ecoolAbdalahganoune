@@ -19,6 +19,7 @@ import {
 import { fileUploadManager } from '../utils/fileUpload'
 import { securityScanner } from '../services/securityScanner'
 import { databaseService } from '../services/database'
+import { increment } from 'firebase/firestore'
 
 const AdvancedFileUpload = ({ 
   onUploadSuccess, 
