@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   BookOpen, 
   Users, 
@@ -6,11 +6,7 @@ import {
   Edit3, 
   BarChart3, 
   MessageCircle,
-  Upload,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  TrendingUp
+  Upload
 } from 'lucide-react';
 import { authService } from '../services/auth';
 

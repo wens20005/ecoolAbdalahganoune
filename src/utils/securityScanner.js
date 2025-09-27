@@ -36,7 +36,7 @@ export class SecurityScanner {
   }
 
   // Main security scan function
-  async performSecurityScan(file, options = {}) {
+  async performSecurityScan(file, _options = {}) {
     const scanResult = {
       fileName: file.name,
       fileSize: file.size,

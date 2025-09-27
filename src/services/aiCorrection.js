@@ -224,10 +224,10 @@ class AICorrectionService {
   /**
    * Simulate AI analysis for demo purposes
    * @param {Object} file - File to analyze
-   * @param {Object} strategy - Analysis strategy
+   * @param {Object} _strategy - Analysis strategy
    * @returns {Object} Simulated analysis results
    */
-  simulateAIAnalysis(file, strategy) {
+  simulateAIAnalysis(file, _strategy) {
     const content = file.content || '';
     const wordCount = this.getWordCount(content);
     
@@ -541,7 +541,7 @@ class AICorrectionService {
     return 'analysis_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
   }
 
-  async getStudentHistory(studentId) {
+  async getStudentHistory(_studentId) {
     // Simulate getting student history
     return {
       consistentWeaknesses: ['grammar', 'organization'],
@@ -562,15 +562,15 @@ class AICorrectionService {
     return resources[weakness] || ['General improvement resources'];
   }
 
-  highlightStrengths(contentAnalysis, rubricAssessment) {
+  highlightStrengths(contentAnalysis, _rubricAssessment) {
     return contentAnalysis.strengths || ['Shows good understanding of the topic'];
   }
 
-  suggestImprovements(contentAnalysis, rubricAssessment) {
+  suggestImprovements(contentAnalysis, _rubricAssessment) {
     return contentAnalysis.suggestions || ['Continue developing your ideas with more specific examples'];
   }
 
-  recommendNextSteps(contentAnalysis, learningProfile) {
+  recommendNextSteps(_contentAnalysis, _learningProfile) {
     return [
       'Review feedback and identify key improvement areas',
       'Practice specific skills mentioned in the assessment',
@@ -579,7 +579,7 @@ class AICorrectionService {
     ];
   }
 
-  generateMotivationalMessage(rubricAssessment, learningProfile) {
+  generateMotivationalMessage(_rubricAssessment, _learningProfile) {
     const messages = [
       "Great work! You're making excellent progress. Keep up the momentum!",
       "Your effort is paying off! Focus on the feedback to reach the next level.",
@@ -591,7 +591,7 @@ class AICorrectionService {
     return messages[Math.floor(Math.random() * messages.length)];
   }
 
-  generateCriterionFeedback(criterion, level, contentAnalysis) {
+  generateCriterionFeedback(criterion, level, _contentAnalysis) {
     const feedbackTemplates = {
       'Excellent': `Outstanding work on ${criterion.name}! You've exceeded expectations.`,
       'Proficient': `Good work on ${criterion.name}. You've met the requirements effectively.`,

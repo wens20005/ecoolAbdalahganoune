@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Users, Award, Zap } from 'lucide-react'
+import { ArrowRight, Zap } from 'lucide-react'
 
 const Hero = ({ title, subtitle, description, primaryAction, secondaryAction, stats }) => {
   return (

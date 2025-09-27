@@ -1,5 +1,4 @@
 // AI-Powered Smart Correction and Feedback System
-import { databaseService } from '../database/services'
 
 export class AICorrection {
   constructor() {
@@ -344,7 +343,7 @@ Respond in JSON format with arrays for insights, suggestions, and subjects.`
   }
 
   // Generate improvement suggestions
-  async generateImprovementSuggestions(studentAnswer, correctAnswer, question) {
+  async generateImprovementSuggestions(studentAnswer, correctAnswer, _question) {
     const suggestions = []
     
     // Basic suggestions based on answer type

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Volume2, Play, Pause, Download, VolumeX } from 'lucide-react';
 import { textToSpeechService } from '../services/textToSpeech';
 
@@ -9,11 +9,12 @@ import { textToSpeechService } from '../services/textToSpeech';
 const TTSTextArea = ({ 
   value, 
   onChange, 
-  placeholder = "Tapez votre texte ici...", 
+  placeholder = "Tapez votre texte en français ici...", 
   className = "",
   rows = 4,
   disabled = false,
   autoSpeak = false,
+  frenchOptimized = true,
   showControls = true,
   label = null,
   id = null
@@ -22,8 +23,8 @@ const TTSTextArea = ({
   const [ttsEnabled, setTtsEnabled] = useState(textToSpeechService.getSettings().enabled);
   const textareaRef = useRef(null);
 
-  // Handle TTS play/pause
-  const handleTTSToggle = async () => {
+  // Handle TTS play/pause - optimized with useCallback for French language learning
+  const handleTTSToggle = useCallback(async () => {
     if (!value?.trim()) return;
 
     if (isPlaying) {
@@ -32,6 +33,17 @@ const TTSTextArea = ({
     } else {
       try {
         setIsPlaying(true);
+        
+        // Optimize TTS settings for French if enabled
+        if (frenchOptimized) {
+          const currentSettings = textToSpeechService.getSettings();
+          textToSpeechService.updateSettings({
+            ...currentSettings,
+            language: 'fr-FR',
+            rate: Math.max(0.8, currentSettings.rate - 0.1), // Slightly slower for learning
+            pitch: 1.0 // Clear pitch for pronunciation
+          });
+        }
         
         // Set up callbacks for this specific instance
         textToSpeechService.setEventCallbacks({
@@ -48,7 +60,7 @@ const TTSTextArea = ({
         setIsPlaying(false);
       }
     }
-  };
+  }, [value, isPlaying, frenchOptimized]);
 
   // Handle audio download
   const handleDownloadAudio = async () => {
@@ -76,7 +88,7 @@ const TTSTextArea = ({
   };
 
   // Auto-speak when text changes (if enabled)
-  React.useEffect(() => {
+  useEffect(() => {
     if (autoSpeak && ttsEnabled && value?.trim()) {
       const timeoutId = setTimeout(() => {
         handleTTSToggle();
@@ -84,7 +96,7 @@ const TTSTextArea = ({
 
       return () => clearTimeout(timeoutId);
     }
-  }, [value, autoSpeak, ttsEnabled]);
+  }, [value, autoSpeak, ttsEnabled, handleTTSToggle]);
 
   const textareaClasses = `
     w-full px-4 py-3 border border-gray-300 rounded-lg 
@@ -172,7 +184,7 @@ const TTSTextArea = ({
         {isPlaying && (
           <div className="absolute bottom-2 left-2 flex items-center space-x-2 bg-primary-50 text-primary-700 px-2 py-1 rounded-full text-xs font-medium">
             <div className="w-2 h-2 bg-primary-500 rounded-full animate-pulse"></div>
-            <span>Lecture en cours...</span>
+<span>Lecture en cours...</span>
           </div>
         )}
       </div>
@@ -194,7 +206,7 @@ const TTSTextArea = ({
       {/* TTS Availability Warning */}
       {showControls && !textToSpeechService.isSupported() && (
         <div className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded p-2">
-          ⚠️ La synthèse vocale n'est pas disponible dans ce navigateur.
+          ⚠️ La synthèse vocale n&apos;est pas disponible dans ce navigateur.
         </div>
       )}
     </div>

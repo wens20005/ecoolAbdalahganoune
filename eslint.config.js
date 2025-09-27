@@ -7,6 +7,21 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 export default [
   { ignores: ['dist'] },
   {
+    files: ['fix-eslint-warnings.js'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: globals.node,
+      parserOptions: {
+        ecmaVersion: 'latest',
+        ecmaFeatures: { jsx: true },
+        sourceType: 'module',
+      },
+    },
+    rules: {
+      'no-undef': 'off'
+    }
+  },
+  {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 2020,
@@ -35,6 +50,8 @@ export default [
       ],
       // Disable prop-types validation since we're in a learning environment
       'react/prop-types': 'off',
+      // Disable react-in-jsx-scope since React 17+ doesn't require React import
+      'react/react-in-jsx-scope': 'off',
       // Allow unused variables in function parameters (common in React)
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       // Allow unescaped entities for better readability

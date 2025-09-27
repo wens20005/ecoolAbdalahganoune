@@ -29,17 +29,25 @@ const getStorage = () => {
 
 export class FileUploadManager {
   constructor() {
-    this.maxFileSize = 10 * 1024 * 1024 // 10MB
+    this.maxFileSize = 50 * 1024 * 1024 // Increased to 50MB for French learning materials
     this.allowedTypes = {
-      documents: ['pdf', 'doc', 'docx', 'txt', 'rtf'],
+      documents: ['pdf', 'doc', 'docx', 'txt', 'rtf', 'odt'], // Added odt for LibreOffice
       images: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'],
-      videos: ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'],
-      audio: ['mp3', 'wav', 'ogg', 'aac', 'm4a'],
-      archives: ['zip', 'rar', '7z', 'tar', 'gz']
+      videos: ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm', 'mkv'], // Added mkv
+      audio: ['mp3', 'wav', 'ogg', 'aac', 'm4a', 'flac'], // Added flac for high quality
+      archives: ['zip', 'rar', '7z', 'tar', 'gz'],
+      french_learning: ['epub', 'mobi', 'azw3', 'fb2'] // E-book formats for French literature
+    }
+    // French learning file size limits
+    this.frenchLearningLimits = {
+      'epub': 100 * 1024 * 1024, // 100MB for e-books
+      'pdf': 75 * 1024 * 1024,   // 75MB for French textbooks
+      'mp4': 200 * 1024 * 1024,  // 200MB for French video lessons
+      'mp3': 50 * 1024 * 1024    // 50MB for French audio lessons
     }
   }
 
-  // Validate file before upload
+  // Validate file before upload - enhanced for French learning materials
   validateFile(file) {
     const errors = []
     
@@ -48,22 +56,34 @@ export class FileUploadManager {
       return errors
     }
 
-    // Check file size
-    if (file.size > this.maxFileSize) {
-      errors.push(`File size must be less than ${this.maxFileSize / (1024 * 1024)}MB`)
+    // Get file extension and determine size limit
+    const fileExtension = this.getFileExtension(file.name).toLowerCase()
+    const maxSize = this.frenchLearningLimits[fileExtension] || this.maxFileSize
+    
+    // Check file size with dynamic limits
+    if (file.size > maxSize) {
+      const maxSizeMB = Math.round(maxSize / (1024 * 1024))
+      errors.push(`File size must be less than ${maxSizeMB}MB for ${fileExtension} files`)
     }
 
     // Check file type
-    const fileExtension = this.getFileExtension(file.name).toLowerCase()
     const allAllowedTypes = Object.values(this.allowedTypes).flat()
     
     if (!allAllowedTypes.includes(fileExtension)) {
-      errors.push(`File type .${fileExtension} is not supported`)
+      errors.push(`File type .${fileExtension} is not supported. Supported types: ${allAllowedTypes.join(', ')}`)
     }
 
     // Check for malicious file names
     if (this.containsSuspiciousContent(file.name)) {
       errors.push('File name contains invalid characters')
+    }
+    
+    // Special validation for French learning materials
+    if (this.isFrenchLearningMaterial(fileExtension)) {
+      // Additional validation for educational content
+      if (file.size < 1024) { // Less than 1KB might be empty
+        errors.push('French learning materials should contain substantial content')
+      }
     }
 
     return errors
@@ -97,91 +117,83 @@ export class FileUploadManager {
 
   // Upload file to Firebase Storage
   async uploadFile(file, path = 'uploads', onProgress = null) {
-    try {
-      // Validate file first
-      const validationErrors = this.validateFile(file)
-      if (validationErrors.length > 0) {
-        throw new Error(validationErrors.join(', '))
-      }
-
-      // Generate unique filename
-      const filename = this.generateUniqueFilename(file.name)
-      const fullPath = `${path}/${filename}`
-      
-      // Get storage instance
-      const storageInstance = getStorage()
-      
-      // Create storage reference
-      const storageRef = storageInstance.ref(fullPath)
-      
-      // Create upload task
-      const uploadTask = storageInstance.uploadBytesResumable(storageRef, file)
-      
-      return new Promise((resolve, reject) => {
-        uploadTask.on(
-          'state_changed',
-          (snapshot) => {
-            // Progress callback
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100
-            if (onProgress) {
-              onProgress({
-                progress: Math.round(progress),
-                bytesTransferred: snapshot.bytesTransferred,
-                totalBytes: snapshot.totalBytes,
-                state: snapshot.state
-              })
-            }
-          },
-          (error) => {
-            // Error callback
-            console.error('Upload error:', error)
-            let errorMessage = 'Upload failed'
-            
-            switch (error.code) {
-              case 'storage/unauthorized':
-                errorMessage = 'You do not have permission to upload files'
-                break
-              case 'storage/canceled':
-                errorMessage = 'Upload was canceled'
-                break
-              case 'storage/quota-exceeded':
-                errorMessage = 'Storage quota exceeded'
-                break
-              case 'storage/invalid-format':
-                errorMessage = 'Invalid file format'
-                break
-              case 'storage/invalid-event-name':
-                errorMessage = 'Invalid upload event'
-                break
-              default:
-                errorMessage = error.message || 'Upload failed'
-            }
-            
-            reject(new Error(errorMessage))
-          },
-          async () => {
-            // Success callback
-            try {
-              const storageInstance = getStorage()
-              const downloadURL = await storageInstance.getDownloadURL(uploadTask.snapshot.ref)
-              resolve({
-                url: downloadURL,
-                path: fullPath,
-                filename: filename,
-                originalName: file.name,
-                size: file.size,
-                type: file.type,
-                uploadedAt: new Date().toISOString()
-              })
-            } catch (error) {
-              reject(new Error('Failed to get download URL'))
-            }
-          }
-        )
-      })
-    } catch (error) {
-      throw error
+    // Validate file first
+    const validationErrors = this.validateFile(file)
+    if (validationErrors.length > 0) {
+      throw new Error(validationErrors.join(', '))
     }
+
+    // Generate unique filename
+    const filename = this.generateUniqueFilename(file.name)
+    const fullPath = `${path}/${filename}`
+    
+    // Get storage instance
+    const storageInstance = getStorage()
+    
+    // Create storage reference
+    const storageRef = storageInstance.ref(fullPath)
+    
+    // Create upload task
+    const uploadTask = storageInstance.uploadBytesResumable(storageRef, file)
+    
+    return new Promise((resolve, reject) => {
+      uploadTask.on(
+        'state_changed',
+        (snapshot) => {
+          // Progress callback
+          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100
+          if (onProgress) {
+            onProgress({
+              progress: Math.round(progress),
+              bytesTransferred: snapshot.bytesTransferred,
+              totalBytes: snapshot.totalBytes,
+              state: snapshot.state
+            })
+          }
+        },
+        (error) => {
+          // Error callback
+          console.error('Upload error:', error)
+          let errorMessage = 'Upload failed'
+          
+          switch (error.code) {
+            case 'storage/unauthorized':
+              errorMessage = 'You do not have permission to upload files'
+              break
+            case 'storage/canceled':
+              errorMessage = 'Upload was canceled'
+              break
+            case 'storage/quota-exceeded':
+              errorMessage = 'Storage quota exceeded'
+              break
+            case 'storage/invalid-format':
+              errorMessage = 'Invalid file format'
+              break
+            case 'storage/invalid-event-name':
+              errorMessage = 'Invalid upload event'
+              break
+            default:
+              errorMessage = error.message || 'Upload failed'
+          }
+          
+          reject(new Error(errorMessage))
+        },
+        async () => {
+          // Success callback
+          const storageInstance = getStorage()
+          const downloadURL = await storageInstance.getDownloadURL(uploadTask.snapshot.ref)
+          resolve({
+            url: downloadURL,
+            path: fullPath,
+            filename: filename,
+            originalName: file.name,
+            size: file.size,
+            type: file.type,
+            uploadedAt: new Date().toISOString()
+          })
+        }
+      )
+    })
   }
 
   // Upload multiple files
@@ -227,17 +239,27 @@ export class FileUploadManager {
     }
   }
 
-  // Get file category based on extension
+  // Check if file is a French learning material
+  isFrenchLearningMaterial(extension) {
+    return this.allowedTypes.french_learning.includes(extension);
+  }
+
+  // Get file category based on extension - enhanced for French learning
   getFileCategory(filename) {
     const extension = this.getFileExtension(filename).toLowerCase()
     
+    // Check French learning materials first
+    if (this.allowedTypes.french_learning.includes(extension)) {
+      return 'french_learning';
+    }
+    
     for (const [category, extensions] of Object.entries(this.allowedTypes)) {
       if (extensions.includes(extension)) {
-        return category
+        return category;
       }
     }
     
-    return 'unknown'
+    return 'unknown';
   }
 
   // Format file size for display

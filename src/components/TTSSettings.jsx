@@ -1,15 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Volume2, 
   VolumeX, 
-  Settings, 
   Play, 
-  Pause, 
-  Download,
-  Mic,
+  Pause,
   Languages,
+  Mic,
   Sliders,
-  TestTube
+  TestTube,
+  Download
 } from 'lucide-react';
 import { textToSpeechService } from '../services/textToSpeech';
 
@@ -17,7 +16,7 @@ const TTSSettings = ({ isOpen, onClose, onSettingsChange }) => {
   const [settings, setSettings] = useState(textToSpeechService.getSettings());
   const [testText, setTestText] = useState('Hello! This is a test of the text-to-speech system. How does it sound?');
   const [isPlaying, setIsPlaying] = useState(false);
-  const [voices, setVoices] = useState([]);
+  const [_voices, setVoices] = useState([]);
   const [languages] = useState(textToSpeechService.getLanguages());
 
   useEffect(() => {
@@ -339,14 +338,14 @@ const TTSSettings = ({ isOpen, onClose, onSettingsChange }) => {
           {!textToSpeechService.isSupported() && (
             <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
               <p className="text-sm text-yellow-800">
-                ⚠️ Your browser doesn't fully support Text-to-Speech. Please use a modern browser like Chrome, Firefox, or Safari for the best experience.
+                ⚠️ Your browser doesn&apos;t fully support Text-to-Speech. Please use a modern browser like Chrome, Firefox, or Safari for the best experience.
               </p>
             </div>
           )}
         </div>
       </div>
 
-      <style jsx>{`
+      <style>{`
         .slider::-webkit-slider-thumb {
           appearance: none;
           height: 20px;

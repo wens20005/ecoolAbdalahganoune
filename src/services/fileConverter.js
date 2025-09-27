@@ -399,7 +399,7 @@ class FileConverter {
     return new Promise(resolve => setTimeout(resolve, ms))
   }
 
-  async generateSimulatedPDF(file, quality) {
+  async generateSimulatedPDF(_file, _quality) {
     // Simulate PDF generation - in production would use PDF libraries
     return `%PDF-1.4
 1 0 obj
@@ -473,7 +473,7 @@ startxref
     return new Blob([content], { type: mimeType })
   }
 
-  estimateQualityLoss(compressionRatio, conversionType) {
+  estimateQualityLoss(compressionRatio, _conversionType) {
     // Rough estimation based on compression ratio and conversion type
     if (compressionRatio > 3) return 'low'
     if (compressionRatio > 1.5) return 'minimal'

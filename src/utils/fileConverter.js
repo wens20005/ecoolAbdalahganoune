@@ -358,7 +358,7 @@ export class FileConverter {
     return Math.round(baseTime + (sizeMultiplier * 200))
   }
 
-  getAutoConversionReason(source, target) {
+  getAutoConversionReason(source, _target) {
     if (this.conversionRules.autoConvertToPdf.includes(source)) {
       return 'Converted to PDF for better compatibility and security'
     }

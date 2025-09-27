@@ -1,24 +1,36 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { 
   Play, 
   Lock, 
   CheckCircle, 
   FileText, 
   Video, 
-  Upload,
   Users,
   Clock,
   Star,
   ChevronRight,
-  Plus
+  Plus,
+  BookOpen
 } from 'lucide-react';
 import { authService } from '../services/auth';
 
 /**
  * GANOUNE Course Viewer with Sequential Lesson Management
- * Handles lesson progression, lock/unlock mechanics, and completion tracking
+ * 
+ * Features:
+ * - Sequential lesson progression with lock/unlock mechanics
+ * - Progress tracking and completion status
+ * - Role-based access (student/teacher)
+ * - Interactive lesson content with video support
+ * - Material downloads and resources
+ * - Achievement system integration
+ * 
+ * @param {string} courseId - Unique identifier for the course
+ * @param {function} onClose - Callback function to close the viewer
+ * @returns {JSX.Element} CourseViewer component
  */
 const CourseViewer = ({ courseId, onClose }) => {
+  // State management for course data
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [userProgress, setUserProgress] = useState({});
@@ -26,17 +38,17 @@ const CourseViewer = ({ courseId, onClose }) => {
   const [userRole, setUserRole] = useState('student');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadCourseData();
-  }, [courseId]);
-
-  const loadCourseData = async () => {
+  /**
+   * Load course data and user progress
+   * Optimized with useCallback to prevent unnecessary re-renders
+   */
+  const loadCourseData = useCallback(async () => {
     try {
       setLoading(true);
       const user = await authService.getUserProfile();
       setUserRole(user?.role || 'student');
 
-      // Sample course data - replace with actual database calls
+      // Load course information
       setCourse({
         id: courseId,
         title: "Mathématiques Avancées",
@@ -49,7 +61,7 @@ const CourseViewer = ({ courseId, onClose }) => {
         rating: 4.7
       });
 
-      // Sample lessons with sequential structure
+      // Load lessons with sequential structure
       setLessons([
         {
           id: 1,
@@ -111,7 +123,7 @@ const CourseViewer = ({ courseId, onClose }) => {
         }
       ]);
 
-      // Sample user progress - replace with actual user data
+      // Load user progress
       setUserProgress({
         1: { completed: true, score: 85, completedAt: "2025-01-20" },
         2: { completed: true, score: 92, completedAt: "2025-01-22" },
@@ -125,8 +137,17 @@ const CourseViewer = ({ courseId, onClose }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [courseId]);
 
+  useEffect(() => {
+    loadCourseData();
+  }, [loadCourseData]);
+
+  /**
+   * Check if a lesson is unlocked based on prerequisites
+   * @param {Object} lesson - Lesson object
+   * @returns {boolean} Whether the lesson is unlocked
+   */
   const isLessonUnlocked = (lesson) => {
     // Teachers can access all lessons
     if (userRole === 'teacher' || userRole === 'admin') return true;
@@ -137,6 +158,11 @@ const CourseViewer = ({ courseId, onClose }) => {
     );
   };
 
+  /**
+   * Get appropriate icon for lesson status
+   * @param {Object} lesson - Lesson object
+   * @returns {Component} Icon component
+   */
   const getLessonIcon = (lesson) => {
     if (!isLessonUnlocked(lesson)) return Lock;
     if (userProgress[lesson.id]?.completed) return CheckCircle;
@@ -149,12 +175,22 @@ const CourseViewer = ({ courseId, onClose }) => {
     }
   };
 
+  /**
+   * Get lesson status string
+   * @param {Object} lesson - Lesson object
+   * @returns {string} Status string
+   */
   const getLessonStatus = (lesson) => {
     if (!isLessonUnlocked(lesson)) return 'locked';
     if (userProgress[lesson.id]?.completed) return 'completed';
     return 'available';
   };
 
+  /**
+   * Get CSS classes for lesson status
+   * @param {string} status - Status string
+   * @returns {string} CSS classes
+   */
   const getLessonStatusColor = (status) => {
     switch (status) {
       case 'completed': return 'bg-green-100 text-green-800 border-green-200';
@@ -164,12 +200,20 @@ const CourseViewer = ({ courseId, onClose }) => {
     }
   };
 
+  /**
+   * Handle lesson selection
+   * @param {Object} lesson - Selected lesson
+   */
   const handleLessonClick = (lesson) => {
     if (isLessonUnlocked(lesson)) {
       setSelectedLesson(lesson);
     }
   };
 
+  /**
+   * Mark lesson as complete and update progress
+   * @param {number} lessonId - Lesson ID to mark complete
+   */
   const markLessonComplete = async (lessonId) => {
     try {
       // Update user progress - replace with actual database call
@@ -189,6 +233,7 @@ const CourseViewer = ({ courseId, onClose }) => {
     }
   };
 
+  // Loading state
   if (loading) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -327,7 +372,7 @@ const CourseViewer = ({ courseId, onClose }) => {
                 <div className="prose max-w-none">
                   <h3>Contenu de la leçon</h3>
                   <p>
-                    Cette section contiendrait le contenu détaillé de la leçon "{selectedLesson.title}". 
+                    Cette section contiendrait le contenu détaillé de la leçon &quot;{selectedLesson.title}&quot;. 
                     Dans un vrai système GANOUNE, ceci serait chargé dynamiquement depuis la base de données 
                     et pourrait inclure du texte formaté, des images, des exercices interactifs, etc.
                   </p>

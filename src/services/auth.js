@@ -119,7 +119,7 @@ class AuthService {
   /**
    * Sign in user
    */
-  async signIn(email, password, rememberMe = false) {
+  async signIn(email, password, _rememberMe = false) {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;

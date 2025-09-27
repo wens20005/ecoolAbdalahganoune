@@ -1,15 +1,12 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { 
   Award, 
   Star, 
-  Trophy, 
   Zap, 
   Target, 
   Crown,
   Flame,
-  Gift,
-  Sparkles,
-  Volume2
+  Sparkles
 } from 'lucide-react'
 import { databaseService } from '../services/database'
 import { soundManager } from '../utils/sounds'
@@ -30,9 +27,10 @@ const AchievementSystem = ({
     if (userId) {
       loadAchievementData()
     }
-  }, [userId])
+  }, [userId, loadAchievementData])
 
-  const loadAchievementData = async () => {
+  // Load achievements and user data - optimized with useCallback
+  const loadAchievementData = useCallback(async () => {
     try {
       setLoading(true)
       
@@ -56,10 +54,10 @@ const AchievementSystem = ({
     } finally {
       setLoading(false)
     }
-  }
+  }, [userId])
 
-  // Check for new achievements based on user action
-  const checkAchievements = async (actionType, actionData = {}) => {
+  // Check for new achievements based on user action - optimized for French learning platform
+  const _checkAchievements = useCallback(async (actionType, actionData = {}) => {
     try {
       const earnedAchievements = []
       
@@ -106,56 +104,46 @@ const AchievementSystem = ({
       console.error('Error checking achievements:', error)
       return []
     }
-  }
+  }, [achievements, userAchievements, userId, userStats, onAchievementEarned]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Evaluate if achievement criteria are met
-  const evaluateAchievementCriteria = async (achievement, actionType, actionData) => {
-    const criteria = achievement.criteria
-    const stats = userStats
+  const evaluateAchievementCriteria = async (_achievement, actionType, actionData) => {
+    const criteria = _achievement.criteria
     
-    let earned = false
-    let context = { actionType, ...actionData }
-    
-    switch (achievement.id) {
+    switch (_achievement.id) {
       case 'first_upload':
-        earned = actionType === 'upload' && (stats.totalUploads || 0) >= 1
-        break
+        return { earned: actionType === 'upload' && (userStats.totalUploads || 0) >= 1 };
         
       case 'upload_streak_7':
         // This would require more complex streak tracking
-        earned = false // Simplified for demo
-        break
+        return { earned: false }; // Simplified for demo
         
       case 'perfect_scores':
-        earned = actionType === 'grade' && actionData.score === 20 && 
-                (stats.perfectScoreStreak || 0) >= 5
-        break
+        return { earned: actionType === 'grade' && actionData.score === 20 && 
+                (userStats.perfectScoreStreak || 0) >= 5 };
         
       case 'upload_master':
-        earned = actionType === 'upload' && (stats.totalUploads || 0) >= 100
-        break
+        return { earned: actionType === 'upload' && (userStats.totalUploads || 0) >= 100 };
         
       case 'early_bird':
-        earned = actionType === 'upload' && actionData.beforeDeadline === true
-        break
+        return { earned: actionType === 'upload' && actionData.beforeDeadline === true };
         
       // Dynamic milestone achievements
       default:
-        if (achievement.type === 'upload' && criteria.type === 'count') {
-          earned = actionType === 'upload' && (stats.totalUploads || 0) >= criteria.target
-        } else if (achievement.type === 'grade' && criteria.type === 'score') {
-          earned = actionType === 'grade' && actionData.score >= criteria.target
+        if (_achievement.type === 'upload' && criteria.type === 'count') {
+          return { earned: actionType === 'upload' && (userStats.totalUploads || 0) >= criteria.target };
+        } else if (_achievement.type === 'grade' && criteria.type === 'score') {
+          return { earned: actionType === 'grade' && actionData.score >= criteria.target };
         }
+        return { earned: false };
     }
-    
-    return { earned, context }
   }
 
   // Show achievement notification with animation
-  const showAchievementNotification = async (achievement) => {
+  const showAchievementNotification = async (_achievement) => {
     const notification = {
       id: Date.now(),
-      achievement,
+      achievement: _achievement,
       timestamp: new Date(),
       shown: false
     }
@@ -163,10 +151,10 @@ const AchievementSystem = ({
     setNotifications(prev => [...prev, notification])
     
     // Play celebration sound
-    if (achievement.badgeLevel === 'platinum') {
+    if (_achievement.badgeLevel === 'platinum') {
       soundManager.playCelebration()
       soundManager.speakPerfectScore()
-    } else if (achievement.badgeLevel === 'gold') {
+    } else if (_achievement.badgeLevel === 'gold') {
       soundManager.playSuccess()
       soundManager.speakBravo()
     } else {
@@ -181,18 +169,18 @@ const AchievementSystem = ({
     // Create database notification
     await databaseService.createNotification({
       userId,
-      title: `Achievement Unlocked: ${achievement.name}!`,
-      message: achievement.description,
+      title: `Achievement Unlocked: ${_achievement.name}!`,
+      message: _achievement.description,
       type: 'achievement',
       actionType: 'view_achievement',
-      actionData: { achievementId: achievement.id },
-      priority: achievement.badgeLevel === 'platinum' ? 'high' : 'normal'
+      actionData: { achievementId: _achievement.id },
+      priority: _achievement.badgeLevel === 'platinum' ? 'high' : 'normal'
     })
   }
 
   // Get achievement icon based on type and level
-  const getAchievementIcon = (achievement) => {
-    const { badgeLevel, type } = achievement
+  const getAchievementIcon = (_achievement) => {
+    const { badgeLevel, type } = _achievement
     
     // Icon based on type
     let IconComponent = Award
@@ -285,7 +273,7 @@ const AchievementSystem = ({
   }
 
   // Achievement progress bar
-  const AchievementProgress = ({ achievement, currentValue, targetValue }) => {
+  const AchievementProgress = ({ _achievement, currentValue, targetValue }) => {
     const progress = Math.min((currentValue / targetValue) * 100, 100)
     
     return (
@@ -304,11 +292,10 @@ const AchievementSystem = ({
     )
   }
 
-  // User level and XP display
+  // User level and XP display - optimized for French language learning
   const UserLevelDisplay = () => {
     const level = userStats.level || 1
     const xp = userStats.xp || 0
-    const xpForNextLevel = level * 100
     const currentLevelXP = xp % 100
     
     return (
@@ -343,13 +330,13 @@ const AchievementSystem = ({
     
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {achievements.map(achievement => {
-          const isEarned = earnedIds.includes(achievement.id)
-          const userAchievement = userAchievements.find(ua => ua.achievementId === achievement.id)
+        {achievements.map(_achievement => {
+          const isEarned = earnedIds.includes(_achievement.id)
+          const userAchievement = userAchievements.find(ua => ua.achievementId === _achievement.id)
           
           return (
             <div
-              key={achievement.id}
+              key={_achievement.id}
               className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                 isEarned 
                   ? 'bg-green-50 border-green-200 shadow-md' 
@@ -358,27 +345,27 @@ const AchievementSystem = ({
             >
               <div className="flex items-start space-x-3">
                 <div className="flex-shrink-0">
-                  {getAchievementIcon(achievement)}
+                  {getAchievementIcon(_achievement)}
                 </div>
                 <div className="flex-1">
                   <h4 className={`font-medium ${isEarned ? 'text-gray-900' : 'text-gray-500'}`}>
-                    {achievement.name}
+                    {_achievement.name}
                   </h4>
                   <p className={`text-sm ${isEarned ? 'text-gray-600' : 'text-gray-400'}`}>
-                    {achievement.description}
+                    {_achievement.description}
                   </p>
                   
                   <div className="flex items-center space-x-2 mt-2">
                     <span className={`text-xs px-2 py-1 rounded-full ${
-                      achievement.badgeLevel === 'platinum' ? 'bg-purple-100 text-purple-800' :
-                      achievement.badgeLevel === 'gold' ? 'bg-yellow-100 text-yellow-800' :
-                      achievement.badgeLevel === 'silver' ? 'bg-gray-100 text-gray-800' :
+                      _achievement.badgeLevel === 'platinum' ? 'bg-purple-100 text-purple-800' :
+                      _achievement.badgeLevel === 'gold' ? 'bg-yellow-100 text-yellow-800' :
+                      _achievement.badgeLevel === 'silver' ? 'bg-gray-100 text-gray-800' :
                       'bg-orange-100 text-orange-800'
                     }`}>
-                      {achievement.badgeLevel}
+                      {_achievement.badgeLevel}
                     </span>
                     <span className="text-xs text-gray-500">
-                      +{achievement.xpReward} XP
+                      +{_achievement.xpReward} XP
                     </span>
                   </div>
                   
@@ -388,11 +375,11 @@ const AchievementSystem = ({
                     </p>
                   )}
                   
-                  {!isEarned && achievement.criteria && (
+                  {!isEarned && _achievement.criteria && (
                     <AchievementProgress
-                      achievement={achievement}
-                      currentValue={getCurrentProgress(achievement)}
-                      targetValue={achievement.criteria.target}
+                      achievement={_achievement}
+                      currentValue={getCurrentProgress(_achievement)}
+                      targetValue={_achievement.criteria.target}
                     />
                   )}
                 </div>
@@ -405,8 +392,8 @@ const AchievementSystem = ({
   }
 
   // Get current progress for achievement
-  const getCurrentProgress = (achievement) => {
-    switch (achievement.id) {
+  const getCurrentProgress = (_achievement) => {
+    switch (_achievement.id) {
       case 'first_upload':
         return Math.min(userStats.totalUploads || 0, 1)
       case 'upload_master':
@@ -414,7 +401,7 @@ const AchievementSystem = ({
       case 'perfect_scores':
         return userStats.perfectScoreStreak || 0
       default:
-        if (achievement.type === 'upload') {
+        if (_achievement.type === 'upload') {
           return userStats.totalUploads || 0
         }
         return 0
@@ -440,26 +427,6 @@ const AchievementSystem = ({
       ))}
     </div>
   )
-}
-
-// Export hook for checking achievements
-export const useAchievements = (userId) => {
-  const [achievementSystem, setAchievementSystem] = useState(null)
-  
-  useEffect(() => {
-    if (userId) {
-      // This would be set by the parent component
-    }
-  }, [userId])
-  
-  const checkAchievements = async (actionType, actionData) => {
-    if (achievementSystem) {
-      return await achievementSystem.checkAchievements(actionType, actionData)
-    }
-    return []
-  }
-  
-  return { checkAchievements }
 }
 
 export default AchievementSystem

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { 
   Upload, 
   X, 
@@ -11,10 +11,7 @@ import {
   AlertCircle,
   Loader,
   Shield,
-  Zap,
-  Award,
-  Eye,
-  Download
+  Zap
 } from 'lucide-react'
 import { fileUploadManager } from '../utils/fileUpload'
 import { securityScanner } from '../services/securityScanner'
@@ -259,7 +256,7 @@ const AdvancedFileUpload = ({
   }
 
   // Check and award achievements
-  const checkAndAwardAchievements = async (userId, actionType) => {
+  const checkAndAwardAchievements = async (userId, _actionType) => {
     try {
       // Get user's current stats
       const user = await databaseService.getUserById(userId)

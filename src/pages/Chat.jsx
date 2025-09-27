@@ -240,7 +240,7 @@ const Chat = () => {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Assistant Chat IA</h1>
-          <p className="text-gray-600 mt-2">Posez n'importe quelle question et obtenez une aide instantanée</p>
+          <p className="text-gray-600 mt-2">Posez n&apos;importe quelle question et obtenez une aide instantanée</p>
         </div>
         <div className="flex space-x-2">
           <button
@@ -361,7 +361,7 @@ const Chat = () => {
             <TTSTextArea
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
-              placeholder="Posez-moi n'importe quelle question sur vos études..."
+              placeholder="Posez-moi n&apos;importe quelle question sur vos études..."
               rows={2}
               disabled={isLoading}
               showControls={true}
@@ -382,7 +382,7 @@ const Chat = () => {
         {!apiKey && !import.meta.env.VITE_OPENAI_API_KEY && (
           <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
             <p className="text-sm text-yellow-800">
-              ⚠️ Veuillez définir votre clé API OpenAI dans les paramètres pour utiliser l'assistant IA.
+              ⚠️ Veuillez définir votre clé API OpenAI dans les paramètres pour utiliser l&apos;assistant IA.
             </p>
           </div>
         )}
@@ -390,7 +390,7 @@ const Chat = () => {
         {import.meta.env.VITE_OPENAI_API_KEY && (
           <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
             <p className="text-sm text-green-800">
-              ✅ Clé API OpenAI configurée - L'assistant IA est prêt !
+              ✅ Clé API OpenAI configurée - L&apos;assistant IA est prêt !
             </p>
           </div>
         )}

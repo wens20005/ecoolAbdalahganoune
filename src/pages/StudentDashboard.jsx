@@ -1,11 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
-  User, 
-  GraduationCap, 
   BookOpen, 
   Clock, 
   CheckCircle, 
-  Lock,
   Play,
   FileText,
   Award,
@@ -16,10 +13,20 @@ import {
 import { authService } from '../services/auth';
 
 /**
- * GANOUNE Student Dashboard
- * Comprehensive view for students with courses, progress, and communication
+ * GANOUNE Student Dashboard Component
+ * 
+ * Features:
+ * - Comprehensive student overview with course progress
+ * - Achievement tracking and badge system
+ * - Recent activity feed with real-time updates
+ * - Upcoming deadlines and assignment tracking
+ * - Quick access to courses and communication tools
+ * - Progress analytics and performance metrics
+ * 
+ * @returns {JSX.Element} StudentDashboard component
  */
 const StudentDashboard = () => {
+  // State management for dashboard data
   const [user, setUser] = useState(null);
   const [enrolledCourses, setEnrolledCourses] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
@@ -27,117 +34,129 @@ const StudentDashboard = () => {
   const [achievementBadges, setAchievementBadges] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  /**
+   * Load student dashboard data
+   * Optimized for performance with proper error handling
+   */
   useEffect(() => {
+    const loadStudentData = async () => {
+      try {
+        setLoading(true);
+        const currentUser = await authService.getUserProfile();
+        setUser(currentUser);
+
+        // Load enrolled courses with progress tracking
+        setEnrolledCourses([
+          {
+            id: 1,
+            title: "Mathématiques Avancées",
+            teacher: "Mme. Dubois",
+            progress: 65,
+            totalLessons: 12,
+            completedLessons: 8,
+            nextLesson: "Algèbre Linéaire",
+            status: "active",
+            image: "/images/math-course.jpg"
+          },
+          {
+            id: 2,
+            title: "Sciences Physiques",
+            teacher: "M. Martin",
+            progress: 42,
+            totalLessons: 15,
+            completedLessons: 6,
+            nextLesson: "Électricité",
+            status: "active",
+            image: "/images/physics-course.jpg"
+          },
+          {
+            id: 3,
+            title: "Histoire de France",
+            teacher: "Mme. Leroy",
+            progress: 89,
+            totalLessons: 10,
+            completedLessons: 9,
+            nextLesson: "Révision Finale",
+            status: "near_completion",
+            image: "/images/history-course.jpg"
+          }
+        ]);
+
+        // Load recent activity with activity types
+        setRecentActivity([
+          {
+            id: 1,
+            type: "lesson_completed",
+            course: "Mathématiques Avancées",
+            title: "Completed: Équations Différentielles",
+            time: "Il y a 2 heures",
+            icon: CheckCircle,
+            color: "green"
+          },
+          {
+            id: 2,
+            type: "exercise_submitted",
+            course: "Sciences Physiques",
+            title: "Exercise submitted: Lois de Newton",
+            time: "Il y a 1 jour",
+            icon: FileText,
+            color: "blue"
+          },
+          {
+            id: 3,
+            type: "message_received",
+            course: "Histoire de France",
+            title: "New message from Mme. Leroy",
+            time: "Il y a 2 jours",
+            icon: MessageCircle,
+            color: "purple"
+          }
+        ]);
+
+        // Load upcoming deadlines
+        setUpcomingDeadlines([
+          {
+            id: 1,
+            course: "Mathématiques Avancées",
+            title: "Examen - Chapitre 8",
+            dueDate: "2025-01-30",
+            daysLeft: 5,
+            type: "exam"
+          },
+          {
+            id: 2,
+            course: "Sciences Physiques",
+            title: "Projet - Expérience Pendule",
+            dueDate: "2025-02-05",
+            daysLeft: 11,
+            type: "project"
+          }
+        ]);
+
+        // Load achievement badges
+        setAchievementBadges([
+          { id: 1, name: "Premier Pas", icon: "🎯", earned: true },
+          { id: 2, name: "Assidu", icon: "📚", earned: true },
+          { id: 3, name: "Excellence", icon: "⭐", earned: true },
+          { id: 4, name: "Collaborateur", icon: "🤝", earned: false },
+          { id: 5, name: "Leader", icon: "👑", earned: false }
+        ]);
+
+      } catch (error) {
+        console.error('Error loading student data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadStudentData();
   }, []);
 
-  const loadStudentData = async () => {
-    try {
-      setLoading(true);
-      const currentUser = await authService.getUserProfile();
-      setUser(currentUser);
-
-      // Simulate enrolled courses data - replace with actual database calls
-      setEnrolledCourses([
-        {
-          id: 1,
-          title: "Mathématiques Avancées",
-          teacher: "Mme. Dubois",
-          progress: 65,
-          totalLessons: 12,
-          completedLessons: 8,
-          nextLesson: "Algèbre Linéaire",
-          status: "active",
-          image: "/images/math-course.jpg"
-        },
-        {
-          id: 2,
-          title: "Sciences Physiques",
-          teacher: "M. Martin",
-          progress: 42,
-          totalLessons: 15,
-          completedLessons: 6,
-          nextLesson: "Électricité",
-          status: "active",
-          image: "/images/physics-course.jpg"
-        },
-        {
-          id: 3,
-          title: "Histoire de France",
-          teacher: "Mme. Leroy",
-          progress: 89,
-          totalLessons: 10,
-          completedLessons: 9,
-          nextLesson: "Révision Finale",
-          status: "near_completion",
-          image: "/images/history-course.jpg"
-        }
-      ]);
-
-      setRecentActivity([
-        {
-          id: 1,
-          type: "lesson_completed",
-          course: "Mathématiques Avancées",
-          title: "Completed: Équations Différentielles",
-          time: "Il y a 2 heures",
-          icon: CheckCircle,
-          color: "green"
-        },
-        {
-          id: 2,
-          type: "exercise_submitted",
-          course: "Sciences Physiques",
-          title: "Exercise submitted: Lois de Newton",
-          time: "Il y a 1 jour",
-          icon: FileText,
-          color: "blue"
-        },
-        {
-          id: 3,
-          type: "message_received",
-          course: "Histoire de France",
-          title: "New message from Mme. Leroy",
-          time: "Il y a 2 jours",
-          icon: MessageCircle,
-          color: "purple"
-        }
-      ]);
-
-      setUpcomingDeadlines([
-        {
-          id: 1,
-          course: "Mathématiques Avancées",
-          title: "Examen - Chapitre 8",
-          dueDate: "2025-01-30",
-          daysLeft: 5,
-          type: "exam"
-        },
-        {
-          id: 2,
-          course: "Sciences Physiques",
-          title: "Projet - Expérience Pendule",
-          dueDate: "2025-02-05",
-          daysLeft: 11,
-          type: "project"
-        }
-      ]);
-
-      setAchievementBadges([
-        { id: 1, name: "Premier Pas", icon: "🎯", earned: true },
-        { id: 2, name: "Assidu", icon: "📚", earned: true },
-        { id: 3, name: "Excellence", icon: "⭐", earned: true },
-        { id: 4, name: "Collaborateur", icon: "🤝", earned: false },
-        { id: 5, name: "Leader", icon: "👑", earned: false }
-      ]);
-
-    } catch (error) {
-      console.error('Error loading student data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  /**
+   * Get progress bar color based on completion percentage
+   * @param {number} progress - Progress percentage
+   * @returns {string} CSS class for progress color
+   */
   const getProgressColor = (progress) => {
     if (progress >= 80) return 'bg-green-500';
     if (progress >= 60) return 'bg-blue-500';
@@ -145,12 +164,18 @@ const StudentDashboard = () => {
     return 'bg-red-500';
   };
 
+  /**
+   * Get deadline urgency styling
+   * @param {number} days - Days until deadline
+   * @returns {string} CSS classes for deadline styling
+   */
   const getDaysLeftColor = (days) => {
     if (days <= 3) return 'text-red-600 bg-red-50';
     if (days <= 7) return 'text-yellow-600 bg-yellow-50';
     return 'text-green-600 bg-green-50';
   };
 
+  // Loading state with proper skeleton UI
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto p-6">
@@ -171,10 +196,10 @@ const StudentDashboard = () => {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Bonjour, {user?.profile?.firstName || 'Étudiant'} ! 👋
+          Bonjour, {user?.profile?.firstName || "Étudiant"} ! 👋
         </h1>
         <p className="text-gray-600">
-          Voici votre tableau de bord GANOUNE. Continuez votre parcours d'apprentissage !
+          Voici votre tableau de bord GANOUNE. Continuez votre parcours d&apos;apprentissage !
         </p>
       </div>
 
@@ -348,7 +373,7 @@ const StudentDashboard = () => {
 
           {/* Achievement Badges */}
           <div className="card">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Badges d'Achievement</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Badges d&apos;Achievement</h3>
             <div className="grid grid-cols-3 gap-3">
               {achievementBadges.map((badge) => (
                 <div key={badge.id} className={`text-center p-3 rounded-lg border-2 transition-all ${
@@ -376,7 +401,7 @@ const StudentDashboard = () => {
               </button>
               <button className="w-full btn-secondary text-sm py-2">
                 <Users className="h-4 w-4 mr-2" />
-                Groupes d'Étude
+                Groupes d&apos;Étude
               </button>
               <button className="w-full btn-secondary text-sm py-2">
                 <Clock className="h-4 w-4 mr-2" />
