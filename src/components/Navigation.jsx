@@ -8,6 +8,7 @@ import {
   BarChart3,
   GraduationCap,
   Upload,
+  Users,
   TestTube,
   Menu,
   X,
@@ -19,6 +20,8 @@ const Navigation = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   
   const tabs = [
+    { id: 'student-dashboard', name: 'Tableau Étudiant', icon: BarChart3, path: '/student-dashboard', color: 'text-blue-600' },
+    { id: 'teacher-dashboard', name: 'Tableau Enseignant', icon: Users, path: '/teacher-dashboard', color: 'text-green-600' },
     { id: 'demo', name: 'Téléchargement', icon: Upload, path: '/demo', color: 'text-blue-600' },
     { id: 'css-test', name: 'Test CSS', icon: TestTube, path: '/css-test', color: 'text-purple-600' },
     { id: 'courses', name: 'Cours', icon: BookOpen, path: '/courses', color: 'text-emerald-600' },

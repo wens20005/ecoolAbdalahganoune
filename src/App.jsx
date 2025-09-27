@@ -9,6 +9,8 @@ import Analytics from './pages/Analytics'
 import FileUploadDemo from './pages/FileUploadDemo'
 import TTSDemo from './pages/TTSDemo'
 import CSSTest from './pages/CSSTest'
+import StudentDashboard from './pages/StudentDashboard'
+import TeacherDashboard from './pages/TeacherDashboard'
 
 function App() {
   const [activeTab, setActiveTab] = useState('courses')
@@ -36,6 +38,8 @@ function App() {
               <Route path="/exams" element={<Exams />} />
               <Route path="/chat" element={<Chat />} />
               <Route path="/analytics" element={<Analytics />} />
+              <Route path="/student-dashboard" element={<StudentDashboard />} />
+              <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
             </Routes>
           </div>
         </main>
